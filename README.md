@@ -21,11 +21,12 @@ TYPINGLAB is a responsive, client-side typing speed, character accuracy, and per
 - **Error Distribution Chart:** Real-time horizontal bar breakdown of the most frequently mistyped target characters with counts and error percentages.
 - **Post-Test Results Dashboard:** Detailed performance breakdown, session WPM progression curve, accuracy meter, coaching feedback combining speed and accuracy, and personal record breakthrough alerts.
 
-### Long-Term Tracking & Preferences
+### Fresh-Start Experience & Long-Term Tracking
+- **Clean First-Time Onboarding:** New users start on an uncluttered dashboard focused on duration selection, passage browsing, and starting their first session—history and personal-record panels unlock automatically after the first completed test.
 - **My Progress:** Real historical charts for WPM improvement over time, accuracy improvement over time, duration comparison (30s / 60s / 120s), and 10-day practice activity.
 - **Test History:** Filterable by duration (`All`, `30s`, `60s`, `120s`) and sortable by newest, highest WPM, or highest accuracy, with confirmation-protected clearing.
 - **Personal Best Records:** Automatically tracks best overall WPM, highest accuracy, and duration-specific records (30s, 60s, 120s) without overwriting higher records with lower scores.
-- **Settings & Accessibility:** Light and Dark mode toggle, default duration and category preferences, optional locally synthesized Web Audio keystroke sounds, live analytics visibility toggle, full data reset, and responsive desktop/tablet/mobile layouts.
+- **Settings, Reset & Accessibility:** Light and Dark mode toggle, default duration and category preferences, optional locally synthesized Web Audio keystroke sounds, live analytics visibility toggle, one-click **Start Fresh** / full data reset, and responsive desktop/tablet/mobile layouts.
 
 ---
 
@@ -50,6 +51,7 @@ All user data stays private on the user's device under structured keys:
 | `typinglab_personal_bests` | Overall, accuracy, and duration-specific records |
 | `typinglab_settings` | User preferences (duration, category, audio, analytics) |
 | `typinglab_theme` | Active color theme (`light` or `dark`) |
+| `typinglab_schema_version` | Ensures clean storage initialization for new visitors |
 
 ---
 

@@ -14,6 +14,7 @@ import {
   clearTestHistory,
   DEFAULT_PERSONAL_BESTS,
   DEFAULT_SETTINGS,
+  ensureCleanStorageInitialized,
   loadPersonalBests,
   loadSettings,
   loadTestHistory,
@@ -32,7 +33,10 @@ import {
 } from './types/typing';
 
 export default function App() {
-  const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+  const [settings, setSettings] = useState<AppSettings>(() => {
+    ensureCleanStorageInitialized();
+    return loadSettings();
+  });
   const [history, setHistory] = useState<TestResult[]>(() => loadTestHistory());
   const [personalBests, setPersonalBests] = useState<PersonalBests>(() =>
     loadPersonalBests()
@@ -139,6 +143,7 @@ export default function App() {
               onChangePassage={setSelectedPassage}
               onStartTest={handleStartTest}
               onNavigate={setActiveSection}
+              onResetAllData={handleResetAllData}
             />
           )}
 

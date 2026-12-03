@@ -12,7 +12,28 @@ export const STORAGE_KEYS = {
   PERSONAL_BESTS: 'typinglab_personal_bests',
   SETTINGS: 'typinglab_settings',
   THEME: 'typinglab_theme',
+  SCHEMA_VERSION: 'typinglab_schema_version',
 } as const;
+
+const CURRENT_SCHEMA_VERSION = '2';
+
+export function ensureCleanStorageInitialized(): void {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return;
+    }
+    const existingVersion = window.localStorage.getItem(STORAGE_KEYS.SCHEMA_VERSION);
+    if (existingVersion !== CURRENT_SCHEMA_VERSION) {
+      window.localStorage.removeItem(STORAGE_KEYS.TEST_HISTORY);
+      window.localStorage.removeItem(STORAGE_KEYS.PERSONAL_BESTS);
+      window.localStorage.removeItem(STORAGE_KEYS.SETTINGS);
+      window.localStorage.removeItem(STORAGE_KEYS.THEME);
+      window.localStorage.setItem(STORAGE_KEYS.SCHEMA_VERSION, CURRENT_SCHEMA_VERSION);
+    }
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+}
 
 export const DEFAULT_PERSONAL_BESTS: PersonalBests = {
   best30sWpm: null,

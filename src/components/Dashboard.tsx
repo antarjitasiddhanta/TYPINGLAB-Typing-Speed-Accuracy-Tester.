@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Play, Shuffle } from 'lucide-react';
+import { ArrowRight, Play, RotateCcw, Shuffle } from 'lucide-react';
 import { PASSAGE_CATEGORIES, PASSAGES, selectRandomPassage } from '../data/passages';
 import {
   AppSection,
@@ -19,6 +19,7 @@ interface DashboardProps {
   onChangePassage: (passage: Passage) => void;
   onStartTest: () => void;
   onNavigate: (section: AppSection) => void;
+  onResetAllData: () => void;
 }
 
 const DURATIONS: TestDuration[] = [30, 60, 120];
@@ -32,8 +33,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onChangePassage,
   onStartTest,
   onNavigate,
+  onResetAllData,
 }) => {
   const [categoryFilter, setCategoryFilter] = useState<PassageCategory | 'All'>('All');
+  const [confirmFreshStart, setConfirmFreshStart] = useState<boolean>(false);
+  const isNewUser = history.length === 0;
 
   const filteredPassages = useMemo(() => {
     if (categoryFilter === 'All') return PASSAGES;
@@ -149,81 +153,164 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
         </div>
 
-        {/* Live Typing Statistics Preview & Personal Best Snapshot */}
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 flex flex-col justify-between gap-5">
-          <div>
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-              <h2 className="text-sm font-semibold text-[#111827] dark:text-slate-100">
-                Performance &amp; Live Metrics Preview
-              </h2>
+        {/* Fresh Start Onboarding (New User) vs Performance Summary (Returning User) */}
+        {isNewUser ? (
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 flex flex-col justify-between gap-5">
+            <div className="space-y-4">
+              <div className="pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h2 className="text-sm font-semibold text-[#111827] dark:text-slate-100">
+                  Ready for Your First Session
+                </h2>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  Your dashboard starts clean and builds your metrics automatically after your first completed test.
+                </p>
+              </div>
+
+              <div className="space-y-3.5 text-sm">
+                <div>
+                  <div className="font-medium text-[#111827] dark:text-slate-100">
+                    01. First-keystroke timer
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    The countdown begins only when you type your first valid character.
+                  </p>
+                </div>
+
+                <div>
+                  <div className="font-medium text-[#111827] dark:text-slate-100">
+                    02. Live WPM &amp; character accuracy
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Tracks Net WPM, Gross WPM, Backspace corrections, and mistyped keys in real time.
+                  </p>
+                </div>
+
+                <div>
+                  <div className="font-medium text-[#111827] dark:text-slate-100">
+                    03. Private browser records
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Personal bests, progress charts, and session history unlock as soon as you finish your first test.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>{PASSAGES.length} passages across 8 topics</span>
+              <span className="font-mono text-indigo-600 dark:text-indigo-400 font-medium">
+                {selectedDuration}s selected
+              </span>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 flex flex-col justify-between gap-5">
+            <div>
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h2 className="text-sm font-semibold text-[#111827] dark:text-slate-100">
+                  Performance Overview
+                </h2>
+                <div className="flex items-center gap-3">
+                  {!confirmFreshStart ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmFreshStart(true)}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 whitespace-nowrap transition-colors"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Start Fresh</span>
+                    </button>
+                  ) : (
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onResetAllData();
+                          setConfirmFreshStart(false);
+                        }}
+                        className="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white font-medium"
+                      >
+                        Reset
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmFreshStart(false)}
+                        className="px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('records')}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap"
+                  >
+                    <span>Personal Best</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 pt-4">
+                <div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    Best Overall WPM
+                  </div>
+                  <div className="mt-1 font-mono text-2xl font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
+                    {personalBests.bestOverallWpm !== null
+                      ? personalBests.bestOverallWpm.toFixed(1)
+                      : '—'}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    Highest Accuracy
+                  </div>
+                  <div className="mt-1 font-mono text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                    {personalBests.highestAccuracy !== null
+                      ? `${personalBests.highestAccuracy.toFixed(2)}%`
+                      : '—'}
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    Average Speed
+                  </div>
+                  <div className="mt-0.5 font-mono text-lg font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
+                    {summary.avgWpm.toFixed(1)} WPM
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    Average Accuracy
+                  </div>
+                  <div className="mt-0.5 font-mono text-lg font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
+                    {summary.avgAccuracy.toFixed(2)}%
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>
+                {summary.totalTests} completed{' '}
+                {summary.totalTests === 1 ? 'session' : 'sessions'} ·{' '}
+                {formatPracticeTime(summary.totalSeconds)} practiced
+              </span>
               <button
                 type="button"
-                onClick={() => onNavigate('records')}
-                className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap"
+                onClick={() => onNavigate('progress')}
+                className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap"
               >
-                <span>Personal Best</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                My Progress
               </button>
             </div>
-
-            <div className="grid grid-cols-2 gap-4 pt-4">
-              <div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Best Overall WPM
-                </div>
-                <div className="mt-1 font-mono text-2xl font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
-                  {personalBests.bestOverallWpm !== null
-                    ? personalBests.bestOverallWpm.toFixed(1)
-                    : '—'}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Highest Accuracy
-                </div>
-                <div className="mt-1 font-mono text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                  {personalBests.highestAccuracy !== null
-                    ? `${personalBests.highestAccuracy.toFixed(2)}%`
-                    : '—'}
-                </div>
-              </div>
-
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Average Speed
-                </div>
-                <div className="mt-0.5 font-mono text-lg font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
-                  {summary.totalTests > 0 ? `${summary.avgWpm.toFixed(1)} WPM` : '—'}
-                </div>
-              </div>
-
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Average Accuracy
-                </div>
-                <div className="mt-0.5 font-mono text-lg font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
-                  {summary.totalTests > 0 ? `${summary.avgAccuracy.toFixed(2)}%` : '—'}
-                </div>
-              </div>
-            </div>
           </div>
-
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>
-              {summary.totalTests} completed{' '}
-              {summary.totalTests === 1 ? 'session' : 'sessions'} ·{' '}
-              {formatPracticeTime(summary.totalSeconds)} practiced
-            </span>
-            <button
-              type="button"
-              onClick={() => onNavigate('progress')}
-              className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap"
-            >
-              My Progress
-            </button>
-          </div>
-        </div>
+        )}
       </section>
 
       {/* Passage Selection Section */}
@@ -336,32 +423,23 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
       </section>
 
-      {/* Recent Test History & Overall Summary */}
-      <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-6">
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6">
-          <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
-            <h2 className="font-display text-base font-bold text-[#111827] dark:text-slate-100">
-              Recent Test History
-            </h2>
-            <button
-              type="button"
-              onClick={() => onNavigate('history')}
-              className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap"
-            >
-              View All History
-            </button>
-          </div>
-
-          {recentTests.length === 0 ? (
-            <div className="py-8 text-center space-y-2">
-              <p className="text-sm text-slate-600 dark:text-slate-300">
-                No completed typing tests recorded yet.
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Complete your first 30s, 60s, or 120s session to see your history here.
-              </p>
+      {/* Recent Test History & Overall Summary (shown once user completes at least one test) */}
+      {!isNewUser && (
+        <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-6">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6">
+            <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+              <h2 className="font-display text-base font-bold text-[#111827] dark:text-slate-100">
+                Recent Test History
+              </h2>
+              <button
+                type="button"
+                onClick={() => onNavigate('history')}
+                className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap"
+              >
+                View All History
+              </button>
             </div>
-          ) : (
+
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {recentTests.map((item) => (
                 <div
@@ -387,64 +465,64 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </div>
               ))}
             </div>
-          )}
-        </div>
-
-        {/* Personal Best by Duration Summary */}
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6">
-          <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
-            <h2 className="font-display text-base font-bold text-[#111827] dark:text-slate-100">
-              Personal Records by Duration
-            </h2>
-            <button
-              type="button"
-              onClick={() => onNavigate('records')}
-              className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap"
-            >
-              Details
-            </button>
           </div>
 
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {[
-              {
-                label: '30-Second Sprint',
-                wpm: personalBests.best30sWpm,
-                date: personalBests.best30sDate,
-              },
-              {
-                label: '60-Second Standard',
-                wpm: personalBests.best60sWpm,
-                date: personalBests.best60sDate,
-              },
-              {
-                label: '120-Second Endurance',
-                wpm: personalBests.best120sWpm,
-                date: personalBests.best120sDate,
-              },
-            ].map((row) => (
-              <div
-                key={row.label}
-                className="py-3.5 flex items-center justify-between gap-4"
+          {/* Personal Best by Duration Summary */}
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6">
+            <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+              <h2 className="font-display text-base font-bold text-[#111827] dark:text-slate-100">
+                Personal Records by Duration
+              </h2>
+              <button
+                type="button"
+                onClick={() => onNavigate('records')}
+                className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap"
               >
-                <div>
-                  <div className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                    {row.label}
+                Details
+              </button>
+            </div>
+
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {[
+                {
+                  label: '30-Second Sprint',
+                  wpm: personalBests.best30sWpm,
+                  date: personalBests.best30sDate,
+                },
+                {
+                  label: '60-Second Standard',
+                  wpm: personalBests.best60sWpm,
+                  date: personalBests.best60sDate,
+                },
+                {
+                  label: '120-Second Endurance',
+                  wpm: personalBests.best120sWpm,
+                  date: personalBests.best120sDate,
+                },
+              ].map((row) => (
+                <div
+                  key={row.label}
+                  className="py-3.5 flex items-center justify-between gap-4"
+                >
+                  <div>
+                    <div className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                      {row.label}
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      {row.date
+                        ? `Set ${new Date(row.date).toLocaleDateString()}`
+                        : 'No record yet'}
+                    </div>
                   </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400">
-                    {row.date
-                      ? `Set ${new Date(row.date).toLocaleDateString()}`
-                      : 'No record yet'}
+                  <div className="font-mono text-lg font-bold text-[#111827] dark:text-slate-100 tabular-nums">
+                    {row.wpm !== null ? `${row.wpm.toFixed(1)} WPM` : '—'}
                   </div>
                 </div>
-                <div className="font-mono text-lg font-bold text-[#111827] dark:text-slate-100 tabular-nums">
-                  {row.wpm !== null ? `${row.wpm.toFixed(1)} WPM` : '—'}
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 };
